@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>评估结果 - GERD问卷</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>评估结果</h1>
+        <p class="subtitle">减重代谢手术围术期GERD评估</p>
+    </header>
+
+    <div class="result-card">
+        <div class="result-header">
+            <p>姓名：<strong>{{ r.name }}</strong> &nbsp;|&nbsp;
+               性别：<strong>{{ r.gender }}</strong> &nbsp;|&nbsp;
+               评估时间点：<strong>{{ r.assessment_point }}</strong></p>
+            {% if r.bmi > 0 %}
+            <p>BMI：<strong>{{ r.bmi }}</strong> kg/m²</p>
+            {% endif %}
+        </div>
+
+        <!-- GerdQ 结果 -->
+        <div class="score-section">
+            <h3>GerdQ 评分</h3>
+            <div class="score-big {% if r.gerdq_total <= 7 %}score-green{% elif r.gerdq_total <= 10 %}score-yellow{% else %}score-red{% endif %}">
+                {{ r.gerdq_total }} <span class="score-unit">/ 18 分</span>
+            </div>
+            <div class="score-table">
+                <table>
+                    <tr><th>项目</th><th>得分</th></tr>
+                    <tr><td>烧心 (正向)</td><td>{{ r.gq_heartburn }}</td></tr>
+                    <tr><td>反流 (正向)</td><td>{{ r.gq_regurg }}</td></tr>
+                    <tr><td>上腹痛 (反向 x3-raw)</td><td>{{ 3 - r.gq_epigastric }}</td></tr>
+                    <tr><td>恶心 (反向 x3-raw)</td><td>{{ 3 - r.gq_nausea }}</td></tr>
+                    <tr><td>睡眠障碍 (正向)</td><td>{{ r.gq_sleep }}</td></tr>
+                    <tr><td>额外用药 (正向)</td><td>{{ r.gq_medication }}</td></tr>
+                    <tr class="total-row"><td><strong>GerdQ 总分</strong></td><td><strong>{{ r.gerdq_total }}</strong></td></tr>
+                </table>
+            </div>
+            <div class="conclusion-box {% if r.gerdq_total <= 7 %}conclusion-green{% elif r.gerdq_total <= 10 %}conclusion-yellow{% else %}conclusion-red{% endif %}">
+                <strong>结论：</strong>{{ r.gerdq_conclusion }}
+            </div>
+        </div>
+
+        <!-- RDQ 结果 -->
+        <div class="score-section">
+            <h3>RDQ 评分</h3>
+            <div class="score-big {% if r.rdq_total < 12 %}score-green{% else %}score-red{% endif %}">
+                {{ r.rdq_total }} <span class="score-unit">/ 44 分</span>
+            </div>
+            <div class="score-table">
+                <table>
+                    <tr><th>项目</th><th>频率</th><th>程度</th></tr>
+                    <tr><td>烧心</td><td>{{ r.rdq_hb_freq }}</td><td>{{ r.rdq_hb_sev }}</td></tr>
+                    <tr><td>反流</td><td>{{ r.rdq_rg_freq }}</td><td>{{ r.rdq_rg_sev }}</td></tr>
+                    <tr><td>上腹痛</td><td>{{ r.rdq_ep_freq }}</td><td>{{ r.rdq_ep_sev }}</td></tr>
+                    <tr><td>烧心影响睡眠</td><td colspan="2">{{ r.rdq_hb_sleep }}</td></tr>
+                    <tr><td>反流影响睡眠</td><td colspan="2">{{ r.rdq_rg_sleep }}</td></tr>
+                    <tr><td>非处方药使用</td><td colspan="2">{{ r.rdq_otc }}</td></tr>
+                    <tr class="total-row"><td><strong>RDQ 总分</strong></td><td colspan="2"><strong>{{ r.rdq_total }}</strong></td></tr>
+                </table>
+            </div>
+            <div class="conclusion-box {% if r.rdq_total < 12 %}conclusion-green{% else %}conclusion-red{% endif %}">
+                <strong>结论：</strong>{{ r.rdq_conclusion }}
+                {% if r.rdq_total >= 12 %}
+                <br><small>(症状频率+程度总分为 {{ r.rdq_symptom_total }} 分，>=12分即为筛查阳性)</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="/questionnaire" class="btn-primary">填写新问卷</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

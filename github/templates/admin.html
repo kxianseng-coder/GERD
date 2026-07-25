@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>数据管理 - GERD评估系统</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:#f0f4f8;color:#2d3748;line-height:1.6;min-height:100vh}
+.container{max-width:1100px;margin:0 auto;padding:12px 12px 40px}
+.topbar{background:linear-gradient(135deg,#2b6cb0,#1a365d);color:#fff;padding:14px 16px;border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.topbar h1{font-size:17px}
+.topbar nav{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;border:none;transition:.15s;white-space:nowrap}
+.btn-white{background:rgba(255,255,255,.18);color:#fff}.btn-white:hover{background:rgba(255,255,255,.3)}
+.btn-blue{background:#3182ce;color:#fff}.btn-blue:hover{background:#2b6cb0}
+.btn-gray{background:#edf2f7;color:#4a5568;border:1px solid #cbd5e0}.btn-gray:hover{background:#e2e8f0}
+.btn-danger{color:#e53e3e;background:none;border:none;cursor:pointer;font-size:13px}
+.search-bar{background:#fff;padding:14px;border-radius:10px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.search-bar form{display:flex;gap:8px;align-items:center}
+.search-bar input{flex:1;padding:9px 12px;border:1.5px solid #cbd5e0;border-radius:6px;font-size:14px;max-width:280px}
+.search-bar input:focus{outline:none;border-color:#3182ce}
+
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.sc{background:#fff;border-radius:10px;padding:14px 12px;box-shadow:0 1px 3px rgba(0,0,0,.05);text-align:center}
+.sc .n{font-size:26px;font-weight:800;line-height:1.2}
+.sc .l{font-size:11px;color:#718096;margin-top:4px}
+.sb .n{color:#2b6cb0}.sg .n{color:#22543d}.sy .n{color:#b7791f}.sr .n{color:#c53030}
+
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:640px){.chart-row{grid-template-columns:1fr}}
+.cc{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.cc h3{font-size:15px;color:#4a5568;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #e2e8f0}
+
+.bi{margin-bottom:10px}
+.bi .bl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;color:#4a5568}
+.bi .bt{height:20px;background:#edf2f7;border-radius:10px;overflow:hidden}
+.bi .bf{height:100%;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;min-width:24px;transition:width .5s}
+.bg .bf{background:#48bb78}.by .bf{background:#ecc94b;color:#744210}.br .bf{background:#fc8181}
+
+.mt{width:100%;border-collapse:collapse;font-size:13px}
+.mt th{background:#edf2f7;padding:7px 10px;text-align:left;font-weight:600;color:#4a5568;white-space:nowrap}
+.mt td{padding:7px 10px;border-bottom:1px solid #f0f0f0}
+.mt .num{text-align:center;font-weight:600}
+
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.05);background:#fff}
+.dt{width:100%;border-collapse:collapse;font-size:12px;min-width:780px}
+.dt th{background:#2b6cb0;color:#fff;padding:9px 8px;text-align:left;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:1}
+.dt td{padding:8px;border-bottom:1px solid #e2e8f0}
+.dt tr:hover td{background:#f7fafc}
+.cg{color:#22543d;font-weight:700}.cy{color:#b7791f;font-weight:700}.cr{color:#c53030;font-weight:700}
+
+.pg{margin-top:16px;text-align:center;display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.pg a,.pg span{display:inline-block;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:13px;color:#4a5568;border:1px solid #e2e8f0;background:#fff;min-width:36px;text-align:center}
+.pg a.active{background:#3182ce;color:#fff;border-color:#3182ce}
+.pg a:hover:not(.active){background:#edf2f7}
+
+.empty-state{text-align:center;padding:50px 20px;color:#a0aec0}
+.empty-state p{font-size:16px;margin-bottom:16px}
+
+@media(max-width:640px){.topbar h1{font-size:15px;width:100%;text-align:center}.topbar nav{justify-content:center}.btn{padding:7px 12px;font-size:12px}.dashboard{grid-template-columns:repeat(2,1fr);gap:8px}.sc{padding:12px 10px}.sc .n{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="topbar">
+<h1>GERD问卷数据管理</h1>
+<nav>
+<a href="/questionnaire" class="btn btn-white">填写问卷</a>
+<a href="/admin/export" class="btn btn-white">导出Excel</a>
+<a href="/logout" class="btn btn-white">退出登录</a>
+</nav>
+</div>
+
+<!-- 统计卡片 -->
+<div class="dashboard">
+<div class="sc sb"><div class="n">{{ stats.total }}</div><div class="l">总记录数</div></div>
+<div class="sc sb"><div class="n">{{ stats.avg_gerdq }}</div><div class="l">GerdQ均值(0-18)</div></div>
+<div class="sc sb"><div class="n">{{ stats.avg_rdq }}</div><div class="l">RDQ均值(0-44)</div></div>
+<div class="sc sr"><div class="n">{{ stats.gq_high }}</div><div class="l">GerdQ高风险</div></div>
+<div class="sc sy"><div class="n">{{ stats.gq_mid }}</div><div class="l">GerdQ中风险</div></div>
+<div class="sc sg"><div class="n">{{ stats.gq_low }}</div><div class="l">GerdQ低风险</div></div>
+</div>
+
+<!-- 图表 -->
+<div class="chart-row">
+<div class="cc">
+<h3>GerdQ 风险分布</h3>
+{% set gq_max = [stats.gq_low, stats.gq_mid, stats.gq_high, 1]|max %}
+<div class="bi bg"><div class="bl"><span>低风险(0-7)</span><span>{{ stats.gq_low }}人</span></div><div class="bt"><div class="bf" style="width:{{ (stats.gq_low/gq_max*100)|int }}%">{{ stats.gq_low }}</div></div></div>
+<div class="bi by"><div class="bl"><span>中风险(8-10)</span><span>{{ stats.gq_mid }}人</span></div><div class="bt"><div class="bf" style="width:{{ (stats.gq_mid/gq_max*100)|int }}%">{{ stats.gq_mid }}</div></div></div>
+<div class="bi br"><div class="bl"><span>高风险(>=11)</span><span>{{ stats.gq_high }}人</span></div><div class="bt"><div class="bf" style="width:{{ (stats.gq_high/gq_max*100)|int }}%">{{ stats.gq_high }}</div></div></div>
+</div>
+<div class="cc">
+<h3>RDQ 筛查结果</h3>
+{% set rdq_max = [stats.rdq_neg, stats.rdq_pos, 1]|max %}
+<div class="bi bg"><div class="bl"><span>阴性(&lt;12分)</span><span>{{ stats.rdq_neg }}人</span></div><div class="bt"><div class="bf" style="width:{{ (stats.rdq_neg/rdq_max*100)|int }}%">{{ stats.rdq_neg }}</div></div></div>
+<div class="bi br"><div class="bl"><span>阳性(>=12分)</span><span>{{ stats.rdq_pos }}人</span></div><div class="bt"><div class="bf" style="width:{{ (stats.rdq_pos/rdq_max*100)|int }}%">{{ stats.rdq_pos }}</div></div></div>
+</div>
+</div>
+
+<!-- 评估点 & 术式 -->
+<div class="chart-row">
+{% if stats.points %}
+<div class="cc"><h3>各评估时间点</h3>
+<table class="mt"><tr><th>时间点</th><th class="num">人数</th><th class="num">GerdQ均值</th><th class="num">RDQ均值</th></tr>
+{% for p in stats.points %}<tr><td>{{ p.name }}</td><td class="num">{{ p.count }}</td><td class="num">{{ p.gq }}</td><td class="num">{{ p.rdq }}</td></tr>{% endfor %}</table></div>
+{% endif %}
+{% if stats.surgeries %}
+<div class="cc"><h3>各术式统计</h3>
+<table class="mt"><tr><th>术式</th><th class="num">人数</th><th class="num">GerdQ均值</th><th class="num">RDQ均值</th></tr>
+{% for s in stats.surgeries %}<tr><td>{{ s.name }}</td><td class="num">{{ s.count }}</td><td class="num">{{ s.gq }}</td><td class="num">{{ s.rdq }}</td></tr>{% endfor %}</table></div>
+{% endif %}
+</div>
+
+{% if stats.refluxes %}
+<div class="chart-row"><div class="cc" style="grid-column:1/-1"><h3>术后反流变化</h3>
+<table class="mt"><tr><th>变化类型</th><th class="num">人数</th></tr>
+{% for r in stats.refluxes %}<tr><td>{{ r.name }}</td><td class="num">{{ r.count }}</td></tr>{% endfor %}</table></div></div>
+{% endif %}
+
+<!-- 搜索和数据表 -->
+<div class="search-bar">
+<form method="GET" action="/admin">
+<input type="text" name="search" value="{{ search }}" placeholder="搜索姓名/住院号/手机号">
+<button type="submit" class="btn btn-blue">搜索</button>
+{% if search %}<a href="/admin" class="btn btn-gray">清除</a>{% endif %}
+</form>
+</div>
+
+<p style="font-size:13px;color:#718096;margin-bottom:8px">共 <strong>{{ pagination.total }}</strong> 条</p>
+
+{% if records %}
+<div class="tw"><table class="dt">
+<thead><tr><th>ID</th><th>姓名</th><th>住院号</th><th>性别</th><th>BMI</th><th>评估点</th><th>RDQ</th><th>GerdQ</th><th>结论</th><th>时间</th><th>操作</th></tr></thead>
+<tbody>
+{% for r in records %}
+<tr>
+<td>{{ r.id }}</td>
+<td><a href="/result/{{ r.id }}" style="color:#3182ce;text-decoration:none;font-weight:600">{{ r.name }}</a></td>
+<td>{{ r.hospital_id }}</td><td>{{ r.gender }}</td>
+<td>{{ r.bmi if r.bmi else '-' }}</td><td>{{ r.assessment_point }}</td>
+<td><strong>{{ r.rdq_total }}</strong></td><td><strong>{{ r.gerdq_total }}</strong></td>
+<td class="{% if r.gerdq_total <= 7 %}cg{% elif r.gerdq_total <= 10 %}cy{% else %}cr{% endif %}">{{ r.gerdq_conclusion[:10] }}</td>
+<td style="white-space:nowrap">{{ r.created_at.strftime('%m-%d %H:%M') if r.created_at else '' }}</td>
+<td><a href="/result/{{ r.id }}" style="color:#3182ce;text-decoration:none">详情</a> <button onclick="del({{ r.id }})" class="btn-danger">删除</button></td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+
+{% if pagination.pages > 1 %}
+<div class="pg">
+{% if pagination.has_prev %}<a href="/admin?page={{ pagination.prev_num }}&search={{ search }}">&laquo;</a>{% endif %}
+{% for p in pagination.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+{% if p %}<a href="/admin?page={{ p }}&search={{ search }}" class="{% if p==pagination.page %}active{% endif %}">{{ p }}</a>{% else %}<span>...</span>{% endif %}
+{% endfor %}
+{% if pagination.has_next %}<a href="/admin?page={{ pagination.next_num }}&search={{ search }}">&raquo;</a>{% endif %}
+</div>{% endif %}
+
+{% else %}<div class="empty-state"><p>暂无数据</p><a href="/questionnaire" class="btn btn-blue">去填写问卷</a></div>{% endif %}
+</div>
+
+<script>
+async function del(id){if(!confirm('确定删除?'))return;try{var r=await fetch('/admin/delete/'+id,{method:'POST'});var d=await r.json();if(d.status==='ok')location.reload();else alert('删除失败')}catch(e){alert('删除失败')}}
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GERD评估问卷 - 减重代谢外科</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+.wizard-wrap { max-width: 700px; margin: 0 auto; }
+.progress-bar { display: flex; gap: 0; margin-bottom: 20px; background: #e2e8f0; border-radius: 8px; overflow: hidden; }
+.progress-bar .step { flex: 1; text-align: center; padding: 8px 4px; font-size: 11px; color: #a0aec0; background: #e2e8f0; transition: all 0.3s; position: relative; }
+.progress-bar .step.active { background: #3182ce; color: #fff; font-weight: 600; }
+.progress-bar .step.done { background: #2f855a; color: #fff; }
+.step-panel { display: none; }
+.step-panel.active { display: block; }
+.step-nav { display: flex; gap: 10px; margin-top: 20px; justify-content: space-between; }
+.step-nav button { padding: 12px 28px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; min-width: 100px; }
+.btn-prev { background: #edf2f7; color: #4a5568; border: 1.5px solid #cbd5e0 !important; }
+.btn-prev:hover { background: #e2e8f0; }
+.btn-next { background: linear-gradient(135deg,#3182ce,#2b6cb0); color: #fff; margin-left: auto; }
+.btn-next:hover { box-shadow: 0 4px 12px rgba(49,130,206,0.3); }
+.btn-submit { background: linear-gradient(135deg,#38a169,#2f855a); color: #fff; font-size: 17px !important; padding: 14px 40px !important; }
+.step-required { font-size: 12px; color: #e53e3e; margin-bottom: 10px; }
+.step-indicator { text-align: center; font-size: 13px; color: #718096; margin-bottom: 4px; }
+@media (max-width: 640px) {
+    .progress-bar .step { font-size: 10px; padding: 6px 2px; }
+    .step-nav button { padding: 14px 20px; font-size: 15px; min-width: 80px; width: 48%; }
+}
+</style>
+</head>
+<body>
+<div class="container wizard-wrap">
+<header>
+<h1>GERD评估问卷</h1>
+<p class="subtitle">基于 RDQ 和 GerdQ 量表 | 分步填写</p>
+</header>
+
+<form method="POST" action="/submit" id="survey-form" novalidate>
+
+<!-- 进度条 -->
+<div class="progress-bar">
+<div class="step active" data-step="1">基本信息</div>
+<div class="step" data-step="2">病史</div>
+<div class="step" data-step="3">症状频率</div>
+<div class="step" data-step="4">症状程度</div>
+<div class="step" data-step="5">GerdQ</div>
+<div class="step" data-step="6">术后</div>
+</div>
+
+<!-- ==================== 第1步：基本信息 ==================== -->
+<div class="step-panel active" id="step1">
+<section>
+<h2>第一步：基本信息</h2>
+<div class="form-row">
+<div class="form-group half"><label>姓名 <span class="required">*</span></label><input type="text" name="name" id="name" placeholder="请输入姓名"></div>
+<div class="form-group half"><label>住院号/病历号</label><input type="text" name="hospital_id" placeholder="请输入住院号"></div>
+</div>
+<div class="form-row">
+<div class="form-group half"><label>手机号码</label><input type="text" name="phone" placeholder="请输入手机号"></div>
+<div class="form-group half"><label>性别 <span class="required">*</span></label><select name="gender"><option value="">请选择</option><option value="男">男</option><option value="女">女</option></select></div>
+</div>
+<div class="form-row">
+<div class="form-group third"><label>出生日期</label><input type="date" name="birth_date"></div>
+<div class="form-group third"><label>身高(cm) <span class="required">*</span></label><input type="number" name="height" id="height" placeholder="cm" step="0.1" min="100" max="250" oninput="calcBMI()"></div>
+<div class="form-group third"><label>体重(kg) <span class="required">*</span></label><input type="number" name="weight" id="weight" placeholder="kg" step="0.1" min="30" max="400" oninput="calcBMI()"></div>
+</div>
+<div class="form-group"><label>BMI <span class="auto-label">自动计算</span></label><input type="text" id="bmi-display" readonly placeholder="输入身高体重后自动计算"></div>
+</section>
+<div class="step-nav"><span></span><button type="button" class="btn-next" onclick="nextStep(1)">下一步</button></div>
+</div>
+
+<!-- ==================== 第2步：病史 ==================== -->
+<div class="step-panel" id="step2">
+<section>
+<h2>第二步：评估信息与既往史</h2>
+<div class="form-group">
+<label>评估时间点 <span class="required">*</span></label>
+<select name="assessment_point" id="assessment_point" onchange="toggleConditional()">
+<option value="">请选择</option><option value="术前基线">术前基线</option>
+<option value="术后1个月">术后1个月</option><option value="术后3个月">术后3个月</option>
+<option value="术后6个月">术后6个月</option><option value="术后12个月">术后12个月</option>
+<option value="术后24个月">术后24个月</option><option value="术后36个月及以上">术后36个月及以上</option>
+</select>
+</div>
+<div class="form-group" id="surgery-group" style="display:none">
+<label>手术方式</label>
+<select name="surgery_type">
+<option value="">请选择</option><option value="LSG">腹腔镜袖状胃切除术(LSG)</option>
+<option value="LRYGB">腹腔镜Roux-en-Y胃旁路术(LRYGB)</option>
+<option value="OAGB">腹腔镜单吻合口胃旁路术(OAGB)</option>
+<option value="BPD-DS">胆胰转流-十二指肠转位术(BPD-DS)</option>
+<option value="其他">其他减重术式</option><option value="翻修">修正/翻修手术</option>
+</select>
+</div>
+<div class="form-group"><label>术前GERD诊断史</label><select name="gerd_history"><option value="">请选择</option><option value="有">有</option><option value="无">无</option><option value="不清楚">不清楚</option></select></div>
+<div class="form-group"><label>术前胃镜检查</label><select name="gastroscopy_done" id="gastroscopy_done" onchange="toggleGastroResult()"><option value="">请选择</option><option value="是">是</option><option value="否">否</option><option value="不清楚">不清楚</option></select></div>
+<div class="form-group" id="gastro-result-group" style="display:none"><label>胃镜结果</label><select name="gastroscopy_result"><option value="">请选择</option><option value="无食管炎">无食管炎</option><option value="LA-A">LA-A级(轻度)</option><option value="LA-B">LA-B级(中度)</option><option value="LA-C">LA-C级(重度)</option><option value="LA-D">LA-D级(极重度)</option><option value="Barrett">Barrett食管</option></select></div>
+<div class="form-group"><label>食管裂孔疝</label><select name="hiatal_hernia"><option value="">请选择</option><option value="是">是</option><option value="否">否</option><option value="不清楚">不清楚</option></select></div>
+<div class="form-group"><label>术前抑酸药(>3月)</label><select name="ppi_history"><option value="">请选择</option><option value="未使用">未使用</option><option value="PPI">质子泵抑制剂(PPI)</option><option value="H2RA">H2受体拮抗剂</option><option value="促动力药">促胃动力药</option><option value="抗酸剂">抗酸剂</option><option value="联用">两种及以上联用</option></select></div>
+<div class="form-group"><label>目前PPI使用</label><select name="current_ppi"><option value="">请选择</option><option value="是">是</option><option value="否">否</option><option value="其他胃药">否但用其他胃药</option><option value="未使用">未使用</option></select></div>
+</section>
+<div class="step-nav"><button type="button" class="btn-prev" onclick="prevStep(2)">上一步</button><button type="button" class="btn-next" onclick="nextStep(2)">下一步</button></div>
+</div>
+
+<!-- ==================== 第3步：RDQ频率 ==================== -->
+<div class="step-panel" id="step3">
+<section>
+<h2>第三步：症状出现频率（过去4周）</h2>
+<p class="section-note">请选择每种症状在<strong>过去4周内</strong>的出现频率</p>
+<div class="matrix-wrap"><table class="matrix-table">
+<thead><tr><th class="symptom-col">症状</th><th>从未有过<br><small>(0)</small></th><th>&lt;1天/周<br><small>(1)</small></th><th>1天/周<br><small>(2)</small></th><th>2~3天/周<br><small>(3)</small></th><th>4~6天/周<br><small>(4)</small></th><th>每天<br><small>(5)</small></th></tr></thead>
+<tbody>
+<tr><td class="symptom-col">胸骨后烧灼感(烧心)</td><td><input type="radio" name="rdq_hb_freq" value="0"></td><td><input type="radio" name="rdq_hb_freq" value="1"></td><td><input type="radio" name="rdq_hb_freq" value="2"></td><td><input type="radio" name="rdq_hb_freq" value="3"></td><td><input type="radio" name="rdq_hb_freq" value="4"></td><td><input type="radio" name="rdq_hb_freq" value="5"></td></tr>
+<tr><td class="symptom-col">口中酸味/苦味(反流)</td><td><input type="radio" name="rdq_rg_freq" value="0"></td><td><input type="radio" name="rdq_rg_freq" value="1"></td><td><input type="radio" name="rdq_rg_freq" value="2"></td><td><input type="radio" name="rdq_rg_freq" value="3"></td><td><input type="radio" name="rdq_rg_freq" value="4"></td><td><input type="radio" name="rdq_rg_freq" value="5"></td></tr>
+<tr><td class="symptom-col">上腹部中央疼痛</td><td><input type="radio" name="rdq_ep_freq" value="0"></td><td><input type="radio" name="rdq_ep_freq" value="1"></td><td><input type="radio" name="rdq_ep_freq" value="2"></td><td><input type="radio" name="rdq_ep_freq" value="3"></td><td><input type="radio" name="rdq_ep_freq" value="4"></td><td><input type="radio" name="rdq_ep_freq" value="5"></td></tr>
+</tbody></table></div>
+</section>
+<div class="step-nav"><button type="button" class="btn-prev" onclick="prevStep(3)">上一步</button><button type="button" class="btn-next" onclick="nextStep(3)">下一步</button></div>
+</div>
+
+<!-- ==================== 第4步：RDQ程度 ==================== -->
+<div class="step-panel" id="step4">
+<section>
+<h2>第四步：症状严重程度（过去4周）</h2>
+<p class="section-note">请评估每种症状在<strong>过去4周内</strong>的平均严重程度</p>
+<div class="matrix-wrap"><table class="matrix-table">
+<thead><tr><th class="symptom-col">症状</th><th>无症状<br><small>(0)</small></th><th>非常轻微<br><small>(1)</small></th><th>轻微<br><small>(2)</small></th><th>中度<br><small>(3)</small></th><th>较重<br><small>(4)</small></th><th>非常严重<br><small>(5)</small></th></tr></thead>
+<tbody>
+<tr><td class="symptom-col">胸骨后烧灼感(烧心)</td><td><input type="radio" name="rdq_hb_sev" value="0"></td><td><input type="radio" name="rdq_hb_sev" value="1"></td><td><input type="radio" name="rdq_hb_sev" value="2"></td><td><input type="radio" name="rdq_hb_sev" value="3"></td><td><input type="radio" name="rdq_hb_sev" value="4"></td><td><input type="radio" name="rdq_hb_sev" value="5"></td></tr>
+<tr><td class="symptom-col">口中酸味/苦味(反流)</td><td><input type="radio" name="rdq_rg_sev" value="0"></td><td><input type="radio" name="rdq_rg_sev" value="1"></td><td><input type="radio" name="rdq_rg_sev" value="2"></td><td><input type="radio" name="rdq_rg_sev" value="3"></td><td><input type="radio" name="rdq_rg_sev" value="4"></td><td><input type="radio" name="rdq_rg_sev" value="5"></td></tr>
+<tr><td class="symptom-col">上腹部中央疼痛</td><td><input type="radio" name="rdq_ep_sev" value="0"></td><td><input type="radio" name="rdq_ep_sev" value="1"></td><td><input type="radio" name="rdq_ep_sev" value="2"></td><td><input type="radio" name="rdq_ep_sev" value="3"></td><td><input type="radio" name="rdq_ep_sev" value="4"></td><td><input type="radio" name="rdq_ep_sev" value="5"></td></tr>
+</tbody></table></div>
+</section>
+<div class="step-nav"><button type="button" class="btn-prev" onclick="prevStep(4)">上一步</button><button type="button" class="btn-next" onclick="nextStep(4)">下一步</button></div>
+</div>
+
+<!-- ==================== 第5步：RDQ附加 + GerdQ ==================== -->
+<div class="step-panel" id="step5">
+<section>
+<h2>第五步：症状影响 + GerdQ量表</h2>
+
+<h3>RDQ — 症状对生活的影响（过去4周）</h3>
+<div class="form-group"><label>烧心影响睡眠</label><select name="rdq_hb_sleep"><option value="0">无影响</option><option value="1">偶尔</option><option value="2">有时</option><option value="3">经常</option><option value="4">每晚都受影响</option></select></div>
+<div class="form-group"><label>反流影响睡眠</label><select name="rdq_rg_sleep"><option value="0">无影响</option><option value="1">偶尔</option><option value="2">有时</option><option value="3">经常</option><option value="4">每晚都受影响</option></select></div>
+<div class="form-group"><label>额外服用非处方药频率</label><select name="rdq_otc"><option value="0">从未</option><option value="1">&lt;1天/周</option><option value="2">1天/周</option><option value="3">2~3天/周</option><option value="4">4~6天/周</option><option value="5">每天</option></select></div>
+
+<h3>GerdQ — 过去7天内各症状天数</h3>
+<div class="form-group"><label>1. 胸骨后烧灼感(烧心)</label><select name="gq_heartburn"><option value="">请选择</option><option value="0">0天</option><option value="1">1天</option><option value="2">2~3天</option><option value="3">4~7天</option></select></div>
+<div class="form-group"><label>2. 胃内容物反流至咽喉或口腔</label><select name="gq_regurg"><option value="">请选择</option><option value="0">0天</option><option value="1">1天</option><option value="2">2~3天</option><option value="3">4~7天</option></select></div>
+<div class="form-group"><label>3. 上腹部中央疼痛</label><select name="gq_epigastric"><option value="">请选择</option><option value="0">0天</option><option value="1">1天</option><option value="2">2~3天</option><option value="3">4~7天</option></select></div>
+<div class="form-group"><label>4. 恶心</label><select name="gq_nausea"><option value="">请选择</option><option value="0">0天</option><option value="1">1天</option><option value="2">2~3天</option><option value="3">4~7天</option></select></div>
+<div class="form-group"><label>5. 因烧心/反流导致夜间睡眠不好</label><select name="gq_sleep"><option value="">请选择</option><option value="0">0天</option><option value="1">1天</option><option value="2">2~3天</option><option value="3">4~7天</option></select></div>
+<div class="form-group"><label>6. 额外服用缓解烧心/反流药物</label><select name="gq_medication"><option value="">请选择</option><option value="0">0天</option><option value="1">1天</option><option value="2">2~3天</option><option value="3">4~7天</option></select></div>
+</section>
+<div class="step-nav"><button type="button" class="btn-prev" onclick="prevStep(5)">上一步</button><button type="button" class="btn-next" onclick="nextStep(5)">下一步</button></div>
+</div>
+
+<!-- ==================== 第6步：术后专项 ==================== -->
+<div class="step-panel" id="step6">
+<section id="postop-section">
+<h2>第六步：术后GERD情况</h2>
+<p class="section-note" id="postop-note">此部分仅术后患者填写。如为术前基线，请直接点提交。</p>
+<div class="form-group"><label>术后反流症状变化</label><select name="postop_reflux"><option value="">请选择</option><option value="术前已有无变化">术前已有无变化</option><option value="术前已有加重">术前已有加重</option><option value="术前已有减轻">术前已有减轻/消失</option><option value="术前无术后新发">术前无术后新出现</option><option value="术前无术后仍无">术前无术后仍无</option></select></div>
+<div class="form-group"><label>术后胃镜复查</label><select name="postop_gastroscopy" id="postop_gastroscopy" onchange="togglePostopGastro()"><option value="">请选择</option><option value="是">是</option><option value="否">否</option></select></div>
+<div class="form-group" id="postop-gastro-result-group" style="display:none"><label>术后胃镜结果</label><select name="postop_gastroscopy_result"><option value="">请选择</option><option value="无异常">无异常</option><option value="新发食管炎">新发食管炎</option><option value="加重">原有食管炎加重</option><option value="好转">原有食管炎好转/消退</option><option value="Barrett">新诊断Barrett食管</option></select></div>
+<div class="form-group"><label>目前抑酸药方案</label><select name="current_medication"><option value="">请选择</option><option value="未服用">未服用</option><option value="PPI qd">PPI每日1次</option><option value="PPI bid">PPI每日2次</option><option value="PPI+促动力">PPI+促动力药</option><option value="PPI+抗酸剂">PPI+抗酸剂</option><option value="其他">其他方案</option></select></div>
+</section>
+<div class="step-nav"><button type="button" class="btn-prev" onclick="prevStep(6)">上一步</button><button type="submit" class="btn-next btn-submit">提交问卷</button></div>
+</div>
+
+</form>
+</div>
+
+<script>
+var currentStep = 1;
+var totalSteps = 6;
+
+function showStep(n) {
+    document.querySelectorAll('.step-panel').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('step' + n).classList.add('active');
+    document.querySelectorAll('.progress-bar .step').forEach(function(el) {
+        var s = parseInt(el.getAttribute('data-step'));
+        el.classList.remove('active', 'done');
+        if (s === n) el.classList.add('active');
+        else if (s < n) el.classList.add('done');
+    });
+    currentStep = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextStep(n) {
+    if (currentStep === totalSteps) return;
+    if (n === 1) {
+        var name = document.getElementById('name').value.trim();
+        if (!name) { alert('请输入姓名'); document.getElementById('name').focus(); return; }
+    }
+    if (n === 5) {
+        var gq = document.querySelector('select[name="gq_heartburn"]');
+        if (gq && !gq.value) { alert('请完成GerdQ量表'); gq.focus(); return; }
+    }
+    showStep(currentStep + 1);
+}
+
+function prevStep(n) {
+    if (currentStep === 1) return;
+    showStep(currentStep - 1);
+}
+
+function calcBMI() {
+    var h = parseFloat(document.getElementById('height').value);
+    var w = parseFloat(document.getElementById('weight').value);
+    if (h > 0 && w > 0) {
+        document.getElementById('bmi-display').value = 'BMI: ' + (w/((h/100)*(h/100))).toFixed(1) + ' kg/m²';
+    } else {
+        document.getElementById('bmi-display').value = '';
+    }
+}
+
+function toggleConditional() {
+    var ap = document.getElementById('assessment_point').value;
+    document.getElementById('surgery-group').style.display = (ap && ap !== '术前基线') ? 'block' : 'none';
+    document.getElementById('postop-note').style.display = (ap && ap !== '术前基线') ? 'none' : 'block';
+}
+
+function toggleGastroResult() {
+    document.getElementById('gastro-result-group').style.display = (document.getElementById('gastroscopy_done').value === '是') ? 'block' : 'none';
+}
+
+function togglePostopGastro() {
+    document.getElementById('postop-gastro-result-group').style.display = (document.getElementById('postop_gastroscopy').value === '是') ? 'block' : 'none';
+}
+
+document.getElementById('survey-form').addEventListener('submit', function(e) {
+    var name = document.getElementById('name').value.trim();
+    if (!name) { alert('请输入姓名'); e.preventDefault(); showStep(1); return false; }
+    var ap = document.querySelector('select[name="assessment_point"]');
+    if (ap && !ap.value) { alert('请选择评估时间点'); e.preventDefault(); showStep(2); return false; }
+    return true;
+});
+</script>
+</body>
+</html>

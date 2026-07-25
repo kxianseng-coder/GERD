@@ -1,0 +1,129 @@
+/* ========== 基础 + 移动端适配 ========== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f0f4f8; color: #2d3748; line-height: 1.6;
+    min-height: 100vh; -webkit-text-size-adjust: 100%;
+}
+
+.container { max-width: 960px; margin: 0 auto; padding: 12px 12px 50px; }
+
+/* ========== 头部 ========== */
+header {
+    background: linear-gradient(135deg, #2b6cb0, #1a365d);
+    color: #fff; padding: 22px 20px; border-radius: 10px; margin-bottom: 16px;
+}
+header h1 { font-size: 20px; font-weight: 700; }
+header .subtitle { margin-top: 6px; font-size: 13px; opacity: 0.85; }
+
+/* ========== 分区 ========== */
+section {
+    background: #fff; border-radius: 10px; padding: 20px 16px; margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+section h2 { font-size: 17px; color: #2b6cb0; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 16px; }
+section h3 { font-size: 15px; color: #4a5568; margin: 16px 0 10px; }
+.section-note { font-size: 13px; color: #718096; margin-bottom: 14px; background: #ebf4ff; padding: 8px 12px; border-radius: 6px; }
+
+/* ========== 表单 ========== */
+.form-row { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.form-group { margin-bottom: 14px; flex: 1; min-width: 0; }
+.half { flex: 0 0 calc(50% - 6px); }
+.third { flex: 0 0 calc(33.33% - 8px); }
+
+label { display: block; font-size: 14px; font-weight: 600; color: #4a5568; margin-bottom: 4px; }
+.required { color: #e53e3e; }
+.auto-label { font-weight: 400; font-size: 11px; color: #718096; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; margin-left: 4px; }
+.hint { display: block; font-size: 12px; color: #a0aec0; margin-top: 3px; }
+
+input[type="text"], input[type="number"], input[type="date"], select {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e0; border-radius: 8px;
+    font-size: 15px; /* 移动端不小于16px防缩放 */
+    color: #2d3748; background: #fff; transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: inherit; -webkit-appearance: none;
+}
+input:focus, select:focus { outline: none; border-color: #3182ce; box-shadow: 0 0 0 3px rgba(49,130,206,0.15); }
+input[readonly] { background: #f7fafc; color: #718096; }
+
+/* ========== 矩阵量表 (移动端横向滚动) ========== */
+.matrix-wrap {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    margin: 0 -16px; padding: 0 16px;
+}
+.matrix-table {
+    width: 100%; min-width: 620px; border-collapse: collapse; margin-bottom: 16px; font-size: 13px;
+}
+.matrix-table th {
+    background: #edf2f7; color: #4a5568; padding: 8px 4px; text-align: center;
+    font-weight: 600; border: 1px solid #e2e8f0; font-size: 12px;
+}
+.matrix-table th small { font-weight: 400; color: #a0aec0; display: block; }
+.matrix-table td { border: 1px solid #e2e8f0; padding: 6px 2px; text-align: center; }
+.matrix-table .symptom-col {
+    text-align: left; padding: 6px 10px; font-weight: 500; background: #f7fafc;
+    min-width: 110px; font-size: 13px;
+}
+.matrix-table input[type="radio"] { width: 18px; height: 18px; cursor: pointer; accent-color: #3182ce; }
+.matrix-table tr:nth-child(even) td { background: #fafbfc; }
+
+/* ========== 按钮 ========== */
+.form-actions { text-align: center; margin-top: 24px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn-primary {
+    display: inline-block; padding: 12px 36px; background: linear-gradient(135deg, #3182ce, #2b6cb0);
+    color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(49,130,206,0.3); }
+.btn-primary:active { transform: scale(0.97); }
+.btn-secondary {
+    display: inline-block; padding: 12px 36px; background: #edf2f7; color: #4a5568;
+    border: 1.5px solid #cbd5e0; border-radius: 8px; font-size: 16px; font-weight: 600;
+    cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.btn-secondary:hover { background: #e2e8f0; }
+.btn-sm { padding: 7px 14px; font-size: 13px; }
+.btn-link { font-size: 13px; color: #3182ce; text-decoration: none; cursor: pointer; background: none; border: none; padding: 4px 6px; }
+.btn-link:hover { text-decoration: underline; }
+.btn-danger { color: #e53e3e; }
+
+/* ========== 结果页 ========== */
+.result-card { background: #fff; border-radius: 10px; padding: 20px 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.result-header { background: #ebf4ff; padding: 12px 14px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
+.score-section { margin-bottom: 24px; }
+.score-big { font-size: 36px; font-weight: 800; text-align: center; padding: 16px; border-radius: 10px; margin-bottom: 14px; }
+.score-unit { font-size: 16px; font-weight: 400; opacity: 0.7; }
+.score-green  { background: #c6f6d5; color: #22543d; }
+.score-yellow { background: #fefcbf; color: #744210; }
+.score-red    { background: #fed7d7; color: #742a2a; }
+.score-table { margin-bottom: 12px; overflow-x: auto; }
+.score-table table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 300px; }
+.score-table th { background: #edf2f7; padding: 7px 12px; text-align: left; font-weight: 600; }
+.score-table td { padding: 7px 12px; border-bottom: 1px solid #e2e8f0; }
+.total-row { background: #f7fafc; }
+.conclusion-box { padding: 12px 14px; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+.conclusion-green  { background: #c6f6d5; color: #22543d; }
+.conclusion-yellow { background: #fefcbf; color: #744210; }
+.conclusion-red    { background: #fed7d7; color: #742a2a; }
+
+/* ========== 移动端适配 ========== */
+@media (max-width: 640px) {
+    .container { padding: 8px 8px 40px; }
+    header { padding: 16px 14px; border-radius: 8px; }
+    header h1 { font-size: 18px; }
+    section { padding: 16px 12px; border-radius: 8px; }
+    .half, .third { flex: 0 0 100%; }
+    input[type="text"], input[type="number"], input[type="date"], select { font-size: 16px; }
+    .btn-primary, .btn-secondary { padding: 14px 24px; font-size: 16px; width: 100%; }
+    .score-big { font-size: 28px; }
+}
+
+/* 小屏(320px-) */
+@media (max-width: 360px) {
+    header h1 { font-size: 16px; }
+    section h2 { font-size: 15px; }
+    .matrix-table { min-width: 500px; }
+    .matrix-table th { font-size: 11px; padding: 6px 2px; }
+    .matrix-table .symptom-col { min-width: 90px; font-size: 12px; }
+}

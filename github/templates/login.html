@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理员登录 - GERD评估系统</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:#f0f4f8;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.login-box{background:#fff;border-radius:12px;padding:40px 32px;box-shadow:0 4px 20px rgba(0,0,0,.1);width:100%;max-width:380px;margin:20px}
+.login-box h2{text-align:center;color:#2b6cb0;margin-bottom:6px;font-size:20px}
+.login-box .sub{text-align:center;color:#a0aec0;font-size:13px;margin-bottom:24px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:#4a5568;margin-bottom:4px}
+.form-group input{width:100%;padding:11px 14px;border:1.5px solid #cbd5e0;border-radius:8px;font-size:15px;font-family:inherit}
+.form-group input:focus{outline:none;border-color:#3182ce;box-shadow:0 0 0 3px rgba(49,130,206,.15)}
+.btn-login{width:100%;padding:12px;background:linear-gradient(135deg,#3182ce,#2b6cb0);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px;transition:.15s}
+.btn-login:hover{box-shadow:0 4px 14px rgba(49,130,206,.35)}
+.error-msg{background:#fed7d7;color:#742a2a;padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:14px}
+.back-link{text-align:center;margin-top:16px;font-size:13px}
+.back-link a{color:#3182ce;text-decoration:none}
+.back-link a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="login-box">
+<h2>管理员登录</h2>
+<p class="sub">减重代谢手术围术期GERD评估系统</p>
+{% with msgs = get_flashed_messages(with_categories=true) %}
+{% if msgs %}{% for cat, msg in msgs %}<div class="error-msg">{{ msg }}</div>{% endfor %}{% endif %}
+{% endwith %}
+<form method="POST">
+<div class="form-group"><label>用户名</label><input type="text" name="username" required autofocus></div>
+<div class="form-group"><label>密码</label><input type="password" name="password" required></div>
+<button type="submit" class="btn-login">登 录</button>
+</form>
+<div class="back-link"><a href="/">返回首页</a></div>
+</div>
+</body>
+</html>
